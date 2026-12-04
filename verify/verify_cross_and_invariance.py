@@ -94,28 +94,24 @@ def make_regular_graph(m: int, d: int) -> list[list[int]]:
 
 
 def make_near_regular_odd(n: int, D: int) -> list[list[int]]:
-    """Constructs a simple graph on odd n vertices with degree sequence (D^{n-1}, D-1) (odd D < n)."""
+    """Constructs a simple graph on odd n vertices with degree sequence (D^{n-1}, D-1) (odd D <= n-2)
+    via the explicit circulant-minus-matching construction from Section 3.2:
+    set c = n - 1 - D (odd, so c + 1 <= n - 2 is even), build the (c+1)-regular circulant on Z_n
+    with steps {+-1, ..., +-(c+1)/2}, delete the (n-1)/2 vertex-disjoint step-1 edges {2j, 2j+1}
+    (0 <= j < (n-1)/2) to get degree sequence (c^{n-1}, c+1), and take the graph complement."""
     assert n % 2 == 1 and D % 2 == 1 and D <= n - 2
-    # Start with (D-1)-regular circulant on n vertices (D-1 is even!), then add a matching of size (n-1)/2
-    # avoiding existing edges? Even cleaner: take complement!
-    # Complement needs degree sequence ((n-1-D)^{n-1}, n-D).
-    # For odd n and odd D: c = n - 1 - D is ODD, and c + 1 = n - D is EVEN!
-    # Construct complement directly via Havel-Hakimi!
     c = n - 1 - D
-    degs = [[c, i] for i in range(n - 1)] + [[c + 1, n - 1]]
+    assert c % 2 == 1 and 1 <= c <= n - 3
     comp = [[0] * n for _ in range(n)]
-    while True:
-        degs.sort(key=lambda x: -x[0])
-        if degs[0][0] == 0:
-            break
-        d_top, u = degs[0]
-        degs[0][0] = 0
-        for j in range(1, d_top + 1):
-            assert degs[j][0] > 0
-            v = degs[j][1]
-            comp[u][v] = comp[v][u] = 1
-            degs[j][0] -= 1
-    # Complement back to G
+    half = (c + 1) // 2
+    for i in range(n):
+        for step in range(1, half + 1):
+            j = (i + step) % n
+            comp[i][j] = comp[j][i] = 1
+    for j in range((n - 1) // 2):
+        u, v = 2 * j, 2 * j + 1
+        assert comp[u][v] == 1
+        comp[u][v] = comp[v][u] = 0
     adj = [[0 if i == j else 1 - comp[i][j] for j in range(n)] for i in range(n)]
     ds = sorted([sum(row) for row in adj], reverse=True)
     assert ds == [D] * (n - 1) + [D - 1], f"Unexpected degree sequence: {ds}"
@@ -146,7 +142,7 @@ def verify_extremal_tightness() -> None:
 
 def verify_parity_dichotomy() -> None:
     """Verify the exact 3-graph dual converse for ALL even-(r+2)(k-1) pairs (3 <= k <= r+1, r <= 13):
-    constructs G_0 (empty), G_s ((k-1)-regular on s vertices + isolated, s = r+1 if k odd else r),
+    constructs G_0 (empty), G_s ((k-1)-regular on s vertices + isolated, with s in [L, U] and s*(k-1) even),
     and G_reg ((k-1)-regular on r+2 vertices), and verifies strictly nonnegative convex weights
     (w0, ws, wreg) with E[d] == (k-2)/r, E[m1] == 0, and E[f2] == (E[f1]/2)^2."""
     checked = 0

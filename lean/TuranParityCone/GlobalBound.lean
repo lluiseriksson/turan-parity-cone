@@ -14,9 +14,10 @@ Zero-dependency Lean 4.31.0 formalization of:
 3. Infinite-family corollaries for `H_{r-1}^r` (all odd `r ≥ 7`), `H_{r-3}^r` (all odd `r ≥ 11`),
    multi-fold covering designs `C_{r+2-k}(N, N-r, N-r-1)`, and Brown–Erdős–Sós numbers
    `f^{(r)}(N, r + 1, k)`.
-4. Explicit verified landmark instantiations (`H_6^7`: `107/189 < 4/7`; `H_8^9`: `131/198 < 2/3`;
-   `H_{10}^{11}`: `47/65 < 8/11`; `H_8^{11}`: `311/572 < 6/11`; `H_{12}^{13}`: `448/585 < 10/13`;
-   `H_{14}^{15}`: `1423/1785 < 4/5`).
+4. Explicit verified landmark instantiations covering all 10 Table 1 landmarks:
+   `H_6^7` (`107/189`), `H_8^9` (`131/198`), `H_{10}^{11}` (`47/65`), `H_{12}^{13}` (`448/585`),
+   `H_{14}^{15}` (`1423/1785`), `H_{16}^{17}` (`1061/1292`), `H_8^{11}` (`311/572`),
+   `H_{10}^{13}` (`179/299`), `H_{12}^{15}` (`367/570`), and `H_{10}^{15}` (`694/1325`).
 -/
 
 namespace TuranParityCone
