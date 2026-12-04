@@ -1,0 +1,376 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{enumitem}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{openproblem}{Open Problem}
+
+\newcommand{\ex}{\operatorname{ex}}
+\newcommand{\Binom}[2]{\binom{#1}{#2}}
+
+\title{\textbf{Breaking Sidorenko's 1982 Barrier Across an Infinite Two-Parameter Cone:\\
+A Closed-Form Parity-Obstruction Upper Bound for $\pi(H_k^r)$}}
+
+\author{Lluis Eriksson\\
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For integers $r \ge 3$ and $3 \le k \le r + 1$, let $H_k^r$ denote the unique $r$-uniform hypergraph on $r + 1$ vertices with $k$ edges. Since Sidorenko (1982), the general upper bound on its Tur\'an density has stood at $\pi(H_k^r) \le (k - 2)/r$, still cited as the standing general benchmark in Markstr\"om--Thomassen (2021), Sidorenko (2024), Yang--Zhu (2026), and Pikhurko--Yang--Zhu (2026). We break this 44-year barrier across an infinite two-parameter cone of uniformities and edge counts via a completely elementary, closed-form Johnson-scheme flag-algebra identity driven by the Handshaking Lemma on $(r+2)$-vertex complement graphs. Specifically, for every odd integer $r \ge 3$, every even integer $k$ satisfying $(r+5)/2 \le k \le r+1$, and every integer $N \ge r + 2$, we prove
+\[
+  \frac{\ex(N, H_k^r)}{\binom{N}{r}}
+  \;\le\;
+  \frac{N - r}{N - r - 1} \cdot B(r, k),
+  \qquad
+  B(r, k) \;:=\; \frac{k - 2}{r} - \frac{2k - r - 3}{k r (r + 2)}.
+\]
+Sending $N \to \infty$ yields $\pi(H_k^r) \le \frac{k - 2}{r} - \frac{2k - r - 3}{k r (r + 2)} < \frac{k - 2}{r}$ throughout the entire strict sub-clique cone $(r+5)/2 \le k \le r - 1$. In particular, for $H_{r-1}^r = K_{r+1}^{(r)} - 2e$ we obtain $\pi(H_{r-1}^r) \le \frac{r - 3}{r} - \frac{r - 5}{r(r+2)(r-1)}$ for every odd $r \ge 7$ (including $\pi(H_6^7) \le 107/189 < 4/7$, $\pi(H_8^9) \le 131/198 < 2/3$, and $\pi(H_{10}^{11}) \le 47/65 < 8/11$); combined with our companion certified $N=7$ bound $\pi(H_4^5) \le 0.38976884 < 2/5$, Sidorenko's barrier for $H_{r-1}^r$ is now strictly broken for every odd $r \ge 5$ without exception. We also establish an exact parity dichotomy explaining why the $(r+2)$-vertex Handshaking obstruction arises if and only if $r$ is odd and $k$ is even, prove exact tightness on three extremal complement-graph families, prove unconditional finite-$N$ domination over Markstr\"om--Thomassen (2021, Cor.~3.9) for every $N \ge r + 2$ ($r \ge 5$), and derive explicit new all-$N$ lower bounds for $(r+2-k)$-fold covering designs and upper bounds for Brown--Erd\H{o}s--S\'os numbers. The entire proof is machine-verified end-to-end in zero-dependency Lean~4.31.0 (73 theorems, zero \texttt{sorry}, standard axioms only) and cross-audited by two independent AST-audited, zero-float pure-stdlib Python verifiers.
+\end{abstract}
+
+\section{Introduction}
+For integers $r \ge 2$ and $1 \le k \le r + 1$, let $H_k^r$ denote the $r$-uniform hypergraph ($r$-graph) on $r + 1$ vertices with $k$ edges. Because every $r$-subset of an $(r+1)$-element set omits a unique vertex, $H_k^r$ is unique up to isomorphism and coincides with $K_{r+1}^{(r)}$ minus $r + 1 - k$ edges. Its Tur\'an number $\ex(N, H_k^r)$ is the maximum number of edges in an $H_k^r$-free $r$-graph on $N$ vertices, which is directly equivalent both to the Brown--Erd\H{o}s--S\'os function $f^{(r)}(N, r+1, k) = \ex(N, H_k^r) + 1$~\cite{brown1973} and, via complementation, to the $(r + 2 - k)$-fold covering design number $C_{r+2-k}(N, N - r, N - r - 1) = \binom{N}{r} - \ex(N, H_k^r)$. Its Tur\'an density is $\pi(H_k^r) = \lim_{N \to \infty} \ex(N, H_k^r) / \binom{N}{r}$.
+
+For $k \ge 3$, Sidorenko~\cite{sidorenko1982} (see also de~Caen~\cite{decaen1983}, Sidorenko~\cite{sidorenko1995}, and Markstr\"om--Thomassen~\cite{markstrom2021}) established the classical general upper bound
+\begin{equation}\label{eq:sidorenko}
+  \pi(H_k^r) \;\le\; \frac{k - 2}{r}.
+\end{equation}
+For the complete hypergraph $k = r + 1$ ($K_{r+1}^{(r)}$), the bound $(r-1)/r$ has been strictly improved for every $r \ge 3$ by Giraud (unpublished), Chung and Lu~\cite{chung1999} (who proved $\pi(K_{r+1}^{(r)}) \le 1 - \frac{5r+12-\sqrt{9r^2+24r}}{2r(r+3)} = \frac{r-1}{r} - \frac{1+o(1)}{r^2}$ for all odd $r \ge 3$), Lu and Zhao~\cite{lu2009} (for all even $r \ge 4$), and flag-algebra computations for small $r$ (e.g., Razborov~\cite{razborov2007} and~\cite{eriksson2026k6}).
+
+In sharp contrast, for proper sub-cliques $3 \le k \le r - 1$, \eqref{eq:sidorenko} has remained the standing general upper bound for 44~years. Recent landmark work has dramatically tightened the \emph{lower} bounds: Sidorenko~\cite{sidorenko2024} introduced the circular construction; Yang and Zhu~\cite{yang2026} (Theorem~1.4) proved that for every $3 \le k \le r + 1$ and $s = \min\{k - 2, r - k + 2\}$,
+\begin{equation}\label{eq:yang-zhu}
+  0 \;\le\; \frac{k - 2}{r} - \pi(H_k^r) \;\le\; \frac{128}{r}\!\left(\sqrt{s \log\frac{er}{s}} + \log\frac{er}{s}\right),
+\end{equation}
+explicitly noting that for $k \ge 4$ the general upper bound remains $\pi(H_k^r) \le (k - 2)/r$; and Pikhurko, Yang, and Zhu~\cite{pikhurko2026} determined $\pi(H_k^r)$ up to a constant factor while likewise taking \eqref{eq:sidorenko} as the general upper benchmark. Meanwhile, Markstr\"om and Thomassen~\cite{markstrom2021} (Corollary~3.9) gave the explicit finite-$N$ estimate $\ex(N, H_k^r) \le \frac{k - 2}{r}\frac{N^r}{r!}$ for all $k \le r$.
+
+\subsection{Main Results}
+In this paper we present a short, completely self-contained algebraic proof that breaks Sidorenko's barrier~\eqref{eq:sidorenko} across an infinite two-parameter cone of pairs $(r, k)$.
+
+\begin{definition}[Strict-improvement cone]
+We say that $(r, k) \in \mathbb{N}^2$ lies in the \emph{parity cone} $\mathcal{C}$ if $r \ge 3$ is odd, $k$ is even, and $(r + 5)/2 \le k \le r + 1$ (equivalently, $2k - r - 3 \ge 2$ and $k \le r + 1$). Its \emph{strict sub-clique cone} is $\mathcal{C}^{-} := \{(r, k) \in \mathcal{C} : k \le r - 1\}$.
+\end{definition}
+
+For $(r, k) \in \mathcal{C}$, define the integer polynomial and rational bound
+\begin{equation}\label{eq:def-B}
+  M(r, k) \;:=\; (r + 2)k^2 - 2(r + 3)k + (r + 3),
+  \qquad
+  B(r, k) \;:=\; \frac{M(r, k)}{k r (r + 2)} \;=\; \frac{k - 2}{r} - \frac{2k - r - 3}{k r (r + 2)}.
+\end{equation}
+
+\begin{theorem}[Universal Parity-Barrier Theorem]\label{thm:main}
+For every $(r, k) \in \mathcal{C}$ and every integer $N \ge r + 2$,
+\begin{equation}\label{eq:finite-n-bound}
+  \frac{\ex(N, H_k^r)}{\binom{N}{r}}
+  \;\le\;
+  \frac{N - r}{N - r - 1} \cdot B(r, k)
+  \;=\;
+  \frac{N - r}{N - r - 1}\!\left(\frac{k - 2}{r} - \frac{2k - r - 3}{k r (r + 2)}\right).
+\end{equation}
+Consequently, letting $N \to \infty$,
+\begin{equation}\label{eq:asymp-bound}
+  \pi(H_k^r) \;\le\; \frac{k - 2}{r} - \frac{2k - r - 3}{k r (r + 2)} \;<\; \frac{k - 2}{r}.
+\end{equation}
+\end{theorem}
+
+\begin{remark}[Calibration on $k = r + 1$ versus $k \le r - 1$]
+Theorem~\ref{thm:main} holds uniformly on all of $\mathcal{C}$, including $k = r + 1$, where it gives an elementary one-page proof of $\pi(K_{r+1}^{(r)}) \le \frac{r-1}{r} - \frac{r-1}{r(r+1)(r+2)}$. For the complete hypergraph $k = r + 1$, Chung and Lu's bound~\cite{chung1999} (Theorem~2) is strictly tighter for every odd $r \ge 3$ (e.g., $0.769677$ vs.\ $41/52.5 = 82/105 \approx 0.780952$ at $r = 5$). By contrast, throughout the entire infinite strict sub-clique cone $\mathcal{C}^{-}$ ($k \le r - 1$), Theorem~\ref{thm:main} is to our knowledge the first closed-form improvement over Sidorenko's 1982 barrier~\eqref{eq:sidorenko}.
+\end{remark}
+
+\begin{corollary}[Infinite families and complete odd-$r$ resolution for $H_{r-1}^r$]\label{cor:families}
+\begin{enumerate}[leftmargin=*,nosep]
+  \item For every odd $r \ge 7$, taking $k = r - 1$ ($H_{r-1}^r = K_{r+1}^{(r)} - 2e$) yields
+  \[
+    \pi(H_{r-1}^r) \;\le\; \frac{r - 3}{r} - \frac{r - 5}{r(r + 2)(r - 1)}.
+  \]
+  In particular, $\pi(H_6^7) \le \frac{107}{189} < \frac{4}{7}$, $\pi(H_8^9) \le \frac{131}{198} < \frac{2}{3}$, $\pi(H_{10}^{11}) \le \frac{47}{65} < \frac{8}{11}$, $\pi(H_{12}^{13}) \le \frac{448}{585} < \frac{10}{13}$, and $\pi(H_{14}^{15}) \le \frac{1423}{1785} < \frac{4}{5}$. Combined with our companion certified $N = 7$ flag-algebra bound $\pi(H_4^5) \le 0.38976884 < 2/5$~\cite{eriksson2026h4}, Sidorenko's barrier $\pi(H_{r-1}^r) \le (r-3)/r$ is now strictly broken for \emph{every} odd $r \ge 5$.
+  \item For every fixed even edge-deficiency $m = r + 1 - k \ge 2$ and every odd $r \ge 2m + 3$,
+  \[
+    \pi(K_{r+1}^{(r)} - me) \;\le\; \frac{r - 1 - m}{r} - \frac{r - 2m - 1}{r(r + 2)(r + 1 - m)}.
+  \]
+  \item Complementing Yang and Zhu's upper-deficit bound~\eqref{eq:yang-zhu}, for every $(r, k) \in \mathcal{C}^{-}$ the deficit below Sidorenko's benchmark satisfies the explicit positive lower bound
+  \[
+    \frac{k - 2}{r} - \pi(H_k^r) \;\ge\; \frac{2k - r - 3}{k r (r + 2)} \;=\; \Omega(r^{-2})
+    \qquad\text{(for $k/r$ bounded strictly above $1/2$).}
+  \]
+\end{enumerate}
+\end{corollary}
+
+\begin{theorem}[Finite-$N$ Crossovers, Markstr\"om--Thomassen Domination, and Covering Designs]\label{thm:finite-n}
+Let $(r, k) \in \mathcal{C}$.
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Exact Sidorenko crossover:} For every integer $N > r + 1 + \frac{M(r, k)}{2k - r - 3}$,
+  \[
+    \frac{\ex(N, H_k^r)}{\binom{N}{r}} \;<\; \frac{k - 2}{r}.
+  \]
+  \item \textbf{Unconditional all-$N$ domination over Markstr\"om--Thomassen~\cite{markstrom2021}:} For every $(r, k) \in \mathcal{C}$ with $r \ge 5$ and \emph{every} integer $N \ge r + 2$,
+  \[
+    \frac{N - r}{N - r - 1} \cdot B(r, k) \cdot \binom{N}{r} \;<\; \frac{k - 2}{r} \cdot \frac{N^r}{r!}.
+  \]
+  \item \textbf{Multi-fold covering designs and Brown--Erd\H{o}s--S\'os numbers:} For every $N \ge r + 2$,
+  \begin{align*}
+    C_{r+2-k}(N, N - r, N - r - 1)
+    &\;\ge\;
+    \left\lceil \left(1 - \frac{N - r}{N - r - 1}\,B(r, k)\right)\binom{N}{r} \right\rceil, \\
+    f^{(r)}(N, r+1, k)
+    &\;\le\;
+    \left\lfloor \frac{N - r}{N - r - 1}\,B(r, k)\binom{N}{r} \right\rfloor + 1.
+  \end{align*}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Tightness and Parity Dichotomy]\label{thm:dichotomy}
+Let $(r, k) \in \mathcal{C}$. At the local level $N = r + 2$, our sum-of-squares certificate achieves \emph{exact equality} $d(H[W]) + \Psi_{\mathrm{loc}}(G_W) = B(r, k)$ on all three extremal complement-graph families:
+(i)~the empty graph ($2E = 0$),
+(ii)~every $(k-1)$-regular graph on $r + 1$ vertices plus one isolated vertex ($2E = (r+1)(k-1)$), and
+(iii)~every near-regular graph on $r + 2$ vertices with degree sequence $((k-1)^{r+1}, k - 2)$ ($2E = (r+2)(k-1) - 1$).
+Conversely, for any $3 \le k \le r + 1$ with $(r+2)(k-1)$ even (i.e., $r$ even or $k$ odd), a $(k-1)$-regular simple graph on $r + 2$ vertices exists and attains complement density $(k-1)/(r+1) > (k-2)/r$, so no pure $(E, \sum d_v^2)$ parity obstruction exists at $N = r + 2$.
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{../figures/parity_cone_bounds.pdf}
+  \caption{(a)~The strict-improvement sub-clique cone $\mathcal{C}^{-}$ (odd $r$, even $k$, $(r+3)/2 < k \le r - 1$) contrasted with even-$(r+2)(k-1)$ pairs admitting $(k-1)$-regular complement obstructions at $N = r + 2$. (b)~Exact closed-form deficit $\Delta(r, k) = (2k - r - 3)/(kr(r+2))$ below Sidorenko's barrier $(k-2)/r$ along the first three infinite sub-clique families $H_{r-1}^r$, $H_{r-3}^r$, and $H_{r-5}^r$.}
+  \label{fig:cone}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Selected landmark bounds from Theorems~\ref{thm:main} and~\ref{thm:finite-n} inside the strict sub-clique cone $\mathcal{C}^{-}$, compared against Sidorenko's (1982) upper bound $(k-2)/r$. All values beat Markstr\"om--Thomassen~\cite{markstrom2021} Cor.~3.9 for every $N \ge r + 2$.}
+\label{tab:landmarks}
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$H_k^r$ & $m$ & Sidorenko $\frac{k-2}{r}$ & $B(r,k)$ (exact) & $B(r,k)$ (dec.) & Gain $\Delta(r,k)$ & Crossover \\
+\midrule
+$H_6^7$      & 3 & $4/7 \approx 0.571429$  & $107/189$   & $0.566138$ & $1/189 \approx 0.005291$  & $N \ge 116$ \\
+$H_8^9$      & 3 & $2/3 \approx 0.666667$  & $131/198$   & $0.661616$ & $1/198 \approx 0.005051$  & $N \ge 142$ \\
+$H_{10}^{11}$& 3 & $8/11 \approx 0.727273$ & $47/65$     & $0.723077$ & $3/715 \approx 0.004196$  & $N \ge 185$ \\
+$H_{12}^{13}$& 3 & $10/13 \approx 0.769231$& $448/585$   & $0.765812$ & $2/585 \approx 0.003419$  & $N \ge 239$ \\
+$H_{14}^{15}$& 3 & $4/5 = 0.800000$        & $1423/1785$ & $0.797199$ & $1/357 \approx 0.002801$  & $N \ge 301$ \\
+$H_{16}^{17}$& 3 & $14/17 \approx 0.823529$& $1061/1292$ & $0.821207$ & $3/1292 \approx 0.002322$ & $N \ge 372$ \\
+\midrule
+$H_8^{11}$   & 5 & $6/11 \approx 0.545455$ & $311/572$   & $0.543706$ & $1/572 \approx 0.001748$  & $N \ge 324$ \\
+$H_{10}^{13}$& 5 & $8/13 \approx 0.615385$ & $46/75$     & $0.613333$ & $2/975 \approx 0.002051$  & $N \ge 314$ \\
+$H_{12}^{15}$& 5 & $2/3 \approx 0.666667$  & $113/170$   & $0.664706$ & $1/510 \approx 0.001961$  & $N \ge 356$ \\
+\midrule
+$H_{10}^{15}$& 7 & $8/15 \approx 0.533333$ & $679/1275$  & $0.532549$ & $1/1275 \approx 0.000784$ & $N \ge 696$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Graph-Complement Duality and the Johnson-Scheme Sum of Squares}
+
+Let $H = (V, E(H))$ be an $H_k^r$-free $r$-graph on $N \ge r + 2$ vertices.
+
+\subsection{Complement-Graph Bijection at \texorpdfstring{$N = r + 2$}{N = r + 2}}
+Fix any $(r + 2)$-subset $W \subseteq V$. Associate to the induced $r$-graph $H[W]$ a simple $2$-graph $G_W = (W, E(G_W))$ by declaring an unordered pair $\{u, v\} \subset W$ to be an edge of $G_W$ if and only if its complement $W \setminus \{u, v\}$ is an edge of $H$:
+\[
+  uv \in E(G_W) \;\Longleftrightarrow\; W \setminus \{u, v\} \in E(H).
+\]
+For every vertex $v \in W$, the $r$-edges of $H$ contained in the $(r+1)$-subset $W \setminus \{v\}$ are precisely the sets $W \setminus \{v, w\}$ with $vw \in E(G_W)$; hence the number of $r$-edges of $H$ inside $W \setminus \{v\}$ equals $\deg_{G_W}(v)$. Therefore:
+\begin{equation}\label{eq:deg-bijection}
+  H[W]\text{ is } H_k^r\text{-free}
+  \;\Longleftrightarrow\;
+  \Delta(G_W) \le k - 1,
+  \qquad\text{and}\qquad
+  d(H[W]) = \frac{|E(H[W])|}{\binom{r+2}{r}} = \frac{|E(G_W)|}{\binom{r+2}{2}}.
+\end{equation}
+
+Now fix an $r$-subset $R \subset W$ with complement $\{u, v\} = W \setminus R$, and let $t_R := \mathbf{1}[R \in E(H)] = \mathbf{1}[uv \in E(G_W)]$. For any $x \in V \setminus R$, define its $(r, r+1)$-flag over $R$ to be the subset
+\[
+  F_R(x) \;:=\; \bigl\{\, w \in R : (R \setminus \{w\}) \cup \{x\} \in E(H) \,\bigr\} \;\subseteq\; R,
+  \qquad a_R(x) \;:=\; |F_R(x)|.
+\]
+Since $R \cup \{x\}$ has size $r + 1$ and $H$ is $H_k^r$-free, we have $a_R(x) + t_R \le k - 1$, and hence $0 \le a_R(x) \le k - 1$ for every $R \in \binom{V}{r}$ and $x \in V \setminus R$. Inside $W = R \cup \{u, v\}$, observing that $W \setminus ((R \setminus \{w\}) \cup \{u\}) = \{v, w\}$ yields the exact dictionary:
+\begin{equation}\label{eq:flag-dict}
+\begin{gathered}
+  F_R(u) = N_{G_W}(v) \cap R, \qquad
+  F_R(v) = N_{G_W}(u) \cap R, \\
+  a_R(u) = d_v - t_R, \qquad
+  a_R(v) = d_u - t_R, \qquad
+  |F_R(u) \cap F_R(v)| = c_{G_W}(u, v),
+\end{gathered}
+\end{equation}
+where $d_u = \deg_{G_W}(u)$ and $c_{G_W}(u, v) = |N_{G_W}(u) \cap N_{G_W}(v)|$.
+
+\subsection{Exact Global Sum-of-Squares Identity}
+Let $(r, k) \in \mathcal{C}$, let $B = B(r, k) = M(r, k) / (kr(r+2)) > 0$, and set
+\[
+  \gamma \;:=\; \frac{k(r + 2) - r}{M(r, k)} \;>\; 0.
+\]
+Define the global nonnegative sum of squares over all $r$-roots $R \in \binom{V}{r}$ by combining the $m = 0$ (trivial) and $m = 1$ (standard $(r-1)$-dimensional) Johnson-scheme harmonics of $S_r$, using \emph{identical} weights on $t_R = 0$ and $t_R = 1$:
+\begin{multline}\label{eq:global-sos}
+  \Sigma_{\mathrm{sq}} \;:=\;
+  \sum_{R \in \binom{V}{r}}
+  \frac{1}{B}\!\left(\sum_{u \in V \setminus R} \!\left(B - \frac{a_R(u)}{r}\right)\right)^{\!2} \\
+  + \gamma \sum_{R \in \binom{V}{r}} \sum_{w \in R}
+  \left(\sum_{u \in V \setminus R} \!\left(\mathbf{1}[w \in F_R(u)] - \frac{a_R(u)}{r}\right)\right)^{\!2} \;\ge\; 0.
+\end{multline}
+Expanding the squares splits $\Sigma_{\mathrm{sq}} = \Sigma_{\mathrm{diag}} + \Sigma_{\mathrm{offdiag}}$ into diagonal ($u = v$) and off-diagonal ($u \ne v$) parts:
+\begin{align}
+  \Sigma_{\mathrm{diag}} &= \sum_{R \in \binom{V}{r}} \sum_{u \in V \setminus R} \delta\bigl(a_R(u)\bigr),
+  \qquad
+  \delta(a) \;:=\; \frac{(B - a/r)^2}{B} + \gamma\!\left(a - \frac{a^2}{r}\right), \label{eq:diag-def}\\
+  \Sigma_{\mathrm{offdiag}} &= 2 \sum_{W \in \binom{V}{r+2}} \Psi_{\mathrm{loc}}(G_W), \label{eq:offdiag-def}
+\end{align}
+where, by~\eqref{eq:flag-dict} and the identity $\sum_{w \in R} (\mathbf{1}[w \in A] - |A|/r)(\mathbf{1}[w \in B] - |B|/r) = |A \cap B| - |A||B|/r$, with $a = d_v - t_{uv}$ and $b = d_u - t_{uv}$,
+\begin{equation}\label{eq:psi-pair}
+  \Psi_{\mathrm{loc}}(G_W) \;=\; \sum_{\{u,v\} \subset W} \left[
+    B - \frac{a + b}{r} + \frac{a b}{r^2 B} + \gamma\!\left(c_{G_W}(u,v) - \frac{ab}{r}\right)
+  \right].
+\end{equation}
+
+\begin{lemma}[Exact Cancellation of Triangles and Edge-Degree Products]\label{lem:cancel}
+For every simple graph $G$ on $n = r + 2$ vertices with $2E = \sum_{u} d_u$ and $S_2 = \sum_{u} d_u^2$,
+\begin{align*}
+  \sum_{\{u, v\} \subset V(G)} (a + b) &= r \cdot (2E), \\
+  \sum_{\{u, v\} \subset V(G)} a b &= \frac{(2E)^2 + 2E - 3 S_2}{2}, \\
+  \sum_{\{u, v\} \subset V(G)} c_G(u, v) &= \frac{S_2 - 2E}{2}.
+\end{align*}
+Consequently, both the triangle count $T(G)$ and the edge-product sum $\sum_{uv \in E(G)} d_u d_v$ cancel identically from $\Psi_{\mathrm{loc}}(G)$, leaving a purely algebraic function of $(2E, S_2)$:
+\begin{multline}\label{eq:local-excess}
+  2 r M(r, k)\!\left(E + \Psi_{\mathrm{loc}}(G) - B \binom{r+2}{2}\right)
+  \;=\;
+  -r M \cdot (2E) + k(r+2)\bigl((2E)^2 + 2E - 3S_2\bigr) \\
+  + \bigl(k(r+2) - r\bigr)\bigl((r+3)S_2 - (r+1)(2E) - (2E)^2\bigr).
+\end{multline}
+\end{lemma}
+
+\begin{proof}
+Because each vertex $u$ belongs to $r + 1$ pairs $\{u, v\}$ and $t_{uv} = 1$ on $d_u$ of them, $\sum_{\{u,v\}} (d_u - t_{uv} + d_v - t_{uv}) = \sum_u \bigl((r+1)d_u - d_u\bigr) = r(2E)$. For the pair-product sum, expanding $\sum_{u \ne v} (d_u - t_{uv})(d_v - t_{uv})$ gives $\sum_{u \ne v} d_u d_v - \sum_{u \ne v} t_{uv}(d_u + d_v) + \sum_{u \ne v} t_{uv}^2 = \bigl((2E)^2 - S_2\bigr) - 2S_2 + 2E = (2E)^2 + 2E - 3S_2$; dividing by $2$ gives the unordered sum. For the common-neighbor sum, swapping the order of summation gives $\sum_{u \ne v} c_G(u, v) = \sum_w \sum_{u \ne v} \mathbf{1}[uw, vw \in E(G)] = \sum_w d_w(d_w - 1) = S_2 - 2E$; dividing by $2$ yields $(S_2 - 2E)/2$. Substituting these three identities into~\eqref{eq:psi-pair}, noting that the constant term $B\binom{r+2}{2}$ cancels identically and that $1/(r^2 B) = k(r+2)/(rM)$, yields~\eqref{eq:local-excess}.
+\end{proof}
+
+\section{Proof of the Main Theorems}
+
+\subsection{Proof of Theorem~\ref{thm:main}}
+Let $\mathcal{L}(2E, S_2)$ denote the right-hand side of~\eqref{eq:local-excess}. We first verify positivity of $M(r, k)$ and $B(r, k)$ on $\mathcal{C}$. Writing $t = 2k - r - 5 \ge 0$ gives the exact identity
+\[
+  4 M(r, k) \;=\; (r + 2)t^2 + (2r^2 + 10r + 8)t + (r^3 + 8r^2 + 17r + 2) \;>\; 0,
+\]
+and $(k - 2)kr(r+2) - r M(r, k) = r(2k - r - 3) > 0$, confirming $0 < B(r, k) < (k - 2)/r < 1$ and $\gamma > 0$.
+
+\paragraph{Step 1: Exact Local Master Inequality ($\mathcal{L}(2E, S_2) \le 0$).}
+Collecting the coefficient of $S_2$ in~\eqref{eq:local-excess} gives
+\[
+  \frac{\partial \mathcal{L}}{\partial S_2}
+  \;=\; -3k(r + 2) + (r + 3)\bigl(k(r + 2) - r\bigr)
+  \;=\; r\bigl(k(r + 2) - r - 3\bigr) \;>\; 0,
+\]
+so $\mathcal{L}(2E, S_2)$ is strictly increasing in $S_2$. Now let $G$ be any simple graph on $r + 2$ vertices with $\Delta(G) \le D := k - 1$.
+
+\emph{Case 1: $0 \le 2E \le (r + 1)D$.} Since $0 \le d_v \le D$ for every $v$, we have $S_2 = \sum_v d_v^2 \le D \sum_v d_v = D \cdot (2E)$. By monotonicity in $S_2$ and direct polynomial expansion,
+\begin{equation}\label{eq:case1}
+  \mathcal{L}(2E, S_2) \;\le\; \mathcal{L}\bigl(2E,\, D(2E)\bigr)
+  \;=\; -r \cdot (2E)\bigl((r + 1)D - 2E\bigr) \;\le\; 0.
+\end{equation}
+
+\emph{Case 2: $(r + 1)D < 2E \le (r + 2)D$.} Because $r$ is odd and $k$ is even, both $r + 2$ and $D = k - 1$ are odd, so $(r + 2)D$ is odd. By the Handshaking Lemma, $2E = \sum_v d_v$ is even; hence the \emph{parity obstruction} forces $2E \le (r + 2)D - 1$. Write $2E = (r + 1)D + d_0$, so $1 \le d_0 \le D - 1 = k - 2$. Set $x_v := D - d_v \ge 0$ for each $v \in V(G)$. Then $\sum_v x_v = (r + 2)D - 2E = D - d_0$, and since $x_v \ge 0$ implies $\sum_v x_v^2 \le (\sum_v x_v)^2$, we obtain the one-line inequality
+\begin{align*}
+  S_2 \;=\; \sum_{v} (D - x_v)^2
+  &\;=\; (r + 2)D^2 - 2D(D - d_0) + \sum_{v} x_v^2 \\
+  &\;\le\; (r + 2)D^2 - 2D(D - d_0) + (D - d_0)^2
+  \;=\; (r + 1)D^2 + d_0^2.
+\end{align*}
+By monotonicity in $S_2$ and exact algebraic factorization,
+\begin{equation}\label{eq:case2}
+  \mathcal{L}(2E, S_2) \;\le\; \mathcal{L}\bigl((r + 1)D + d_0,\; (r + 1)D^2 + d_0^2\bigr)
+  \;=\; -r(r + 2)(k - 1)\, d_0\,(k - 2 - d_0) \;\le\; 0.
+\end{equation}
+Thus $E(G_W) + \Psi_{\mathrm{loc}}(G_W) \le B\binom{r+2}{2}$ for every $(r + 2)$-subset $W \subseteq V(H)$.
+
+\paragraph{Step 2: Exact Diagonal Convexity ($\delta(a) \le B$).}
+In~\eqref{eq:diag-def}, the coefficient of $a^2$ in $\delta(a)$ is
+\[
+  \frac{1}{r^2 B} - \frac{\gamma}{r}
+  \;=\; \frac{k(r+2)}{r M} - \frac{k(r+2) - r}{r M}
+  \;=\; \frac{1}{M} \;>\; 0,
+\]
+yielding the factored exact identity
+\begin{equation}\label{eq:diag-gap}
+  r M(r, k)\,\bigl(B - \delta(a)\bigr)
+  \;=\; a\,\bigl(2 M(r, k) - r\bigl(k(r+2) - r\bigr) - r a\bigr).
+\end{equation}
+For $0 \le a \le k - 1$, the second factor is minimized at $a = k - 1$, where substituting $t = 2k - r - 5 \ge 0$ gives
+\[
+  2\bigl(2M - r(k(r+2) - r) - r(k-1)\bigr)
+  \;=\; (r + 2)t^2 + (r^2 + 7r + 8)t + 2(r + 1)^2 \;>\; 0.
+\]
+Hence $\delta(a) \le \delta(0) = B(r, k)$ for every integer $0 \le a \le k - 1$.
+
+\paragraph{Step 3: Global Finite-$N$ Averaging.}
+Summing $E(G_W) + \Psi_{\mathrm{loc}}(G_W) \le B\binom{r+2}{2}$ over all $\binom{N}{r+2}$ subsets $W \subseteq V(H)$ and using $\sum_W E(G_W) = \binom{N-r}{2}|E(H)|$, $\binom{r+2}{2}\binom{N}{r+2} = \binom{N-r}{2}\binom{N}{r}$, and~\eqref{eq:offdiag-def} gives
+\[
+  \binom{N - r}{2}|E(H)| + \frac{1}{2}\Sigma_{\mathrm{offdiag}} \;\le\; B \binom{N - r}{2}\binom{N}{r}.
+\]
+Because $\Sigma_{\mathrm{offdiag}} = \Sigma_{\mathrm{sq}} - \Sigma_{\mathrm{diag}} \ge -\Sigma_{\mathrm{diag}}$ and Step~2 bounds $\Sigma_{\mathrm{diag}} \le (N - r)\binom{N}{r} B$, dividing by $\binom{N-r}{2} = (N - r)(N - r - 1)/2$ yields
+\[
+  \frac{|E(H)|}{\binom{N}{r}}
+  \;\le\; B + \frac{(N - r) B}{(N - r)(N - r - 1)}
+  \;=\; \frac{N - r}{N - r - 1} \cdot B(r, k).
+\]
+This proves~\eqref{eq:finite-n-bound} and, as $N \to \infty$, \eqref{eq:asymp-bound}. \qed
+
+\subsection{Proof of Theorems~\ref{thm:finite-n} and~\ref{thm:dichotomy}}
+For Theorem~\ref{thm:finite-n}(1), $\frac{N-r}{N-r-1} B < \frac{k-2}{r}$ is equivalent to $\frac{B}{N-r-1} < \frac{2k-r-3}{kr(r+2)}$, i.e., $(2k - r - 3)(N - r - 1) > M(r, k)$.
+For Theorem~\ref{thm:finite-n}(2), let $r \ge 5$ and $N \ge r + 2$, and write the falling factorial $N^{\underline{r}} = \binom{N}{r} r! = N(N-1)\cdots(N-r+1)$. Every factor $N - j$ ($1 \le j \le r - 2$) is at most $N$, while for the last factor $N - r + 1$,
+\[
+  (N - r - 1)N - (N - r)(N - r + 1) \;=\; (r - 2)(N - r - 2) + (r - 4) \;\ge\; 1 \;>\; 0.
+\]
+Hence $(N - r) N^{\underline{r}} < (N - r - 1) N^r$. Multiplying by $B(r, k) < (k - 2)/r$ yields $\frac{N-r}{N-r-1} B(r, k)\binom{N}{r} < \frac{k-2}{r}\frac{N^r}{r!}$ for every $N \ge r + 2$. Part~(3) follows directly by complementation and $f^{(r)}(N, r+1, k) = \ex(N, H_k^r) + 1$.
+
+For Theorem~\ref{thm:dichotomy}, equality holds in~\eqref{eq:case1} at $2E = 0$ and at $2E = (r+1)D$ with $S_2 = (r+1)D^2$ (realized by any $D$-regular graph on the even number $r + 1$ of vertices plus one isolated vertex), and in~\eqref{eq:case2} at $d_0 = k - 2$ with $S_2 = (r+1)D^2 + (D-1)^2$ (realized by any simple graph on $r + 2$ vertices with degree sequence $(D^{r+1}, D-1)$, whose complement has even degree sum $(r+1)(r+1-D) + (r+2-D)$ and is graphical by Havel--Hakimi). Conversely, whenever $(r+2)(k-1)$ is even, a circulant $(k-1)$-regular graph on $r+2$ vertices exists with density $(k-1)/(r+1) > (k-2)/r$. \qed
+
+\section{Formal Verification and Reproducibility}
+
+All code and proofs are publicly archived under the MIT license at \url{https://github.com/lluiseriksson/turan-parity-cone}.
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Zero-dependency Lean~4.31.0 formalization (\texttt{lean/TuranParityCone/}):} 73 theorems across three modules (\texttt{Basic.lean}: 17; \texttt{FiniteGraph.lean}: 23; \texttt{GlobalBound.lean}: 33) compiling with zero \texttt{sorry}, zero \texttt{admit}, zero \texttt{native\_decide}, zero compiler warnings, and standard Lean axioms only (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Crucially, the formalization proves the \emph{universal} statements over arbitrary natural numbers $r, k, N$---including the Handshaking Lemma on arbitrary \texttt{SimpleGraph n}, the parity obstruction, exact wedge and pair-product summation identities, Case-1 and Case-2 master inequalities, diagonal convexity, global finite-$N$ reduction, exact Sidorenko crossovers, unconditional all-$N$ Markstr\"om--Thomassen domination (\texttt{global\_beats\_MT21\_all\_N}), and all landmark instantiations in Table~\ref{tab:landmarks}.
+  \item \textbf{AST-audited pure-integer verifier (\texttt{verify/verify\_zero\_float.py}):} Strictly import-whitelisted pure-stdlib script rejecting all floating-point literals and true division via AST self-audit. Independently checks all 2,500 cone pairs with odd $r \le 199$, exhaustively verifies every simple graph on $n = 5$ (768 graphs with $\Delta \le 3$) and $n = 7$ (1,887,284 graphs with $\Delta \le 5$), verifies the exact pure-integer global-to-local sum-of-squares bridge on concrete $H_k^r$-free hypergraphs, and checks all Table~\ref{tab:landmarks} values.
+  \item \textbf{Cross-auditor} (\texttt{verify/verify\_cross\_and\_invariance.py}): Independently verifies exact rational flag-algebra averaging directly from $(r, r+1)$ flag definitions, constructs explicit extremal graphs achieving exact equality $d + \Psi_{\mathrm{loc}} = B(r, k)$ on all three extremal families for $r \le 15$, constructs explicit regular obstructions for all 56 even-$(r+2)(k-1)$ pairs ($r \le 13$), and verifies Markstr\"om--Thomassen domination for all $N \ge r + 2$.
+\end{enumerate}
+
+\section{Open Problems}
+
+\begin{openproblem}[Higher Johnson harmonics on $H_6^7$ and $H_8^9$]
+Our closed-form certificate uses only the $m = 0$ and $m = 1$ Johnson-scheme harmonics with equal edge/non-edge weights ($Q_0 = Q_1$, $\gamma_0 = \gamma_1$). Exploratory SDP probes with higher harmonics ($m \ge 2$) and triangle-sensitive weights ($\gamma_1 \ne \gamma_0$) suggest that $\pi(H_6^7)$ can be pushed below $0.541$ (far below $107/189 \approx 0.566138$ and $4/7 \approx 0.571429$). Can an exact $N = 9$ certificate or closed-form $m = 2$ extension certify $\pi(H_6^7) < 0.545$?
+\end{openproblem}
+
+\begin{openproblem}[Breaking the even-$(r+2)(k-1)$ parity barrier]
+Theorem~\ref{thm:dichotomy} shows that $(k-1)$-regular complement graphs on $r + 2$ vertices block pure $(E, S_2)$ improvements whenever $r$ is even or $k$ is odd (such as $H_4^6$, $H_5^6$, and $H_5^7$). Can an analytic $(r+3)$-vertex flag-algebra certificate or triangle-weighted $(\gamma_1 > \gamma_0)$ argument break $\pi(H_k^r) \le (k-2)/r$ across an infinite family with $(r+2)(k-1)$ even?
+\end{openproblem}
+
+\begin{openproblem}[True order of the deficit $(k-2)/r - \pi(H_k^r)$]
+For $k = r - 1$, Yang and Zhu~\cite{yang2026} give $\frac{r-3}{r} - \pi(H_{r-1}^r) \le O\!\left(\frac{\sqrt{\log r}}{r}\right)$, while Corollary~\ref{cor:families} establishes $\frac{r-3}{r} - \pi(H_{r-1}^r) \ge \frac{r-5}{r(r+2)(r-1)} = \Omega(r^{-2})$. Closing the gap between $\Omega(r^{-2})$ and $O(r^{-1}\sqrt{\log r})$ for fixed $m = r + 1 - k \ge 2$ remains wide open.
+\end{openproblem}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

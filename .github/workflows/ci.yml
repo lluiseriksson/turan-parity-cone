@@ -1,0 +1,33 @@
+name: Verify Turan Parity Cone
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  python-verifiers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run AST-audited zero-float pure-integer verifier
+        run: python verify/verify_zero_float.py
+      - name: Run independent exact-Fraction cross-auditor
+        run: python verify/verify_cross_and_invariance.py
+
+  lean4-formalization:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan and Lean 4.31.0
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Build zero-dependency Lean 4.31.0 proof and audit axioms
+        working-directory: lean
+        run: |
+          lake build
+          printf 'import TuranParityCone\n#print axioms TuranParityCone.local_master_graph_ineq\n#print axioms TuranParityCone.global_finite_n_bound\n#print axioms TuranParityCone.global_beats_MT21_all_N\n#print axioms TuranParityCone.H_r_minus_1_strict_all_odd_r_ge_7\n' | lake env lean --stdin
+          ! grep -rnE '\b(sorry|admit|native_decide)\b' TuranParityCone/

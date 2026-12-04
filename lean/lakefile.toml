@@ -1,0 +1,6 @@
+name = "turan_parity_cone"
+version = "1.0.0"
+defaultTargets = ["TuranParityCone"]
+
+[[lean_lib]]
+name = "TuranParityCone"
