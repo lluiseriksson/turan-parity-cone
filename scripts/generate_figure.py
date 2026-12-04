@@ -80,6 +80,6 @@ ax2.set_ylim(0, 5.85)
 ax2.grid(True, alpha=0.25, ls="--")
 ax2.legend(loc="upper right", frameon=True, framealpha=0.92, fontsize=8.0)
 
-out = pathlib.Path(r"C:\Trabajo\turan-parity-cone\figures\parity_cone_bounds.pdf")
+out = pathlib.Path(__file__).resolve().parent.parent / "figures" / "parity_cone_bounds.pdf"
 fig.savefig(out, format="pdf")
 print("Saved figure:", out, out.stat().st_size, "bytes")

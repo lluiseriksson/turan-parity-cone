@@ -356,4 +356,60 @@ theorem landmark_H14_15_crossover (N : Int) (hN : 301 ≤ N) :
   apply finite_n_beats_sidorenko landmark_H14_15_cone N (by omega)
   unfold M; omega
 
+theorem landmark_H16_17_cone : InCone 17 16 := by
+  unfold InCone; decide
+
+/-- `H_{16}^{17}`: `B(17, 16) = 1061 / 1292 < 14 / 17` (beats Sidorenko by `3 / 1292`). -/
+theorem landmark_H16_17_exact :
+    M 17 16 * 1292 = 1061 * Bden 17 16 ∧ 1061 * 17 < 14 * 1292 := by
+  unfold M Bden; decide
+
+/-- `H_{16}^{17}`: finite-`N` crossover `N ≥ 372` beats `14 / 17`. -/
+theorem landmark_H16_17_crossover (N : Int) (hN : 372 ≤ N) :
+    (N - 17) * M 17 16 * 17 < (16 - 2) * (N - 17 - 1) * Bden 17 16 := by
+  apply finite_n_beats_sidorenko landmark_H16_17_cone N (by omega)
+  unfold M; omega
+
+theorem landmark_H10_13_cone : InCone 13 10 := by
+  unfold InCone; decide
+
+/-- `H_{10}^{13}`: `B(13, 10) = 46 / 75 < 8 / 13` (beats Sidorenko by `2 / 975`). -/
+theorem landmark_H10_13_exact :
+    M 13 10 * 75 = 46 * Bden 13 10 ∧ 46 * 13 < 8 * 75 := by
+  unfold M Bden; decide
+
+/-- `H_{10}^{13}`: finite-`N` crossover `N ≥ 314` beats `8 / 13`. -/
+theorem landmark_H10_13_crossover (N : Int) (hN : 314 ≤ N) :
+    (N - 13) * M 13 10 * 13 < (10 - 2) * (N - 13 - 1) * Bden 13 10 := by
+  apply finite_n_beats_sidorenko landmark_H10_13_cone N (by omega)
+  unfold M; omega
+
+theorem landmark_H12_15_cone : InCone 15 12 := by
+  unfold InCone; decide
+
+/-- `H_{12}^{15}`: `B(15, 12) = 113 / 170 < 2 / 3` (beats Sidorenko by `1 / 510`). -/
+theorem landmark_H12_15_exact :
+    M 15 12 * 170 = 113 * Bden 15 12 ∧ 113 * 3 < 2 * 170 := by
+  unfold M Bden; decide
+
+/-- `H_{12}^{15}`: finite-`N` crossover `N ≥ 356` beats `2 / 3`. -/
+theorem landmark_H12_15_crossover (N : Int) (hN : 356 ≤ N) :
+    (N - 15) * M 15 12 * 15 < (12 - 2) * (N - 15 - 1) * Bden 15 12 := by
+  apply finite_n_beats_sidorenko landmark_H12_15_cone N (by omega)
+  unfold M; omega
+
+theorem landmark_H10_15_cone : InCone 15 10 := by
+  unfold InCone; decide
+
+/-- `H_{10}^{15}`: `B(15, 10) = 679 / 1275 < 8 / 15` (beats Sidorenko by `1 / 1275`). -/
+theorem landmark_H10_15_exact :
+    M 15 10 * 1275 = 679 * Bden 15 10 ∧ 679 * 15 < 8 * 1275 := by
+  unfold M Bden; decide
+
+/-- `H_{10}^{15}`: finite-`N` crossover `N ≥ 696` beats `8 / 15`. -/
+theorem landmark_H10_15_crossover (N : Int) (hN : 696 ≤ N) :
+    (N - 15) * M 15 10 * 15 < (10 - 2) * (N - 15 - 1) * Bden 15 10 := by
+  apply finite_n_beats_sidorenko landmark_H10_15_cone N (by omega)
+  unfold M; omega
+
 end TuranParityCone

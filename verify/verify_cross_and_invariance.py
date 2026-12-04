@@ -3,12 +3,14 @@
 Independently verifies:
 1. Exact rational averaging LHS == RHS directly from the (r, r+1) flag definition
    (without reusing any formulas from verify_zero_float.py).
-2. Tightness of all three extremal complement-graph families (empty, (k-1)-regular
-   on r+1 vertices + 1 isolated vertex, and near-regular ((k-1)^{r+1}, k-2) on r+2 vertices).
-3. Exact Parity Dichotomy: explicit (k-1)-regular complement graphs on r+2 vertices
-   whenever (r+2)(k-1) is even, explaining why the obstruction holds iff r is odd and k is even.
-4. Exact Table 1 values (Sidorenko bound, our bound, exact gap, finite-N crossover,
-   Markstrom-Thomassen 2021 Cor. 3.9 domination, and covering design milestones).
+2. Exact equality d(H[W]) + Psi_loc(G_W) / C(r+2, 2) == B(r, k) on all three extremal
+   complement-graph families (empty, (k-1)-regular on r+1 vertices + 1 isolated vertex,
+   and explicit circulant-minus-matching near-regular ((k-1)^{r+1}, k-2) on r+2 vertices).
+3. Exact Parity Dichotomy: explicit 3-graph dual obstruction {G_0, G_s, G_reg} proving
+   max_G (d + Psi_loc/C(r+2,2)) >= (k-2)/r for every equal-weight (m=0, m=1) PSD
+   certificate whenever (r+2)(k-1) is even (r <= 13).
+4. Unconditional Markstrom-Thomassen (2021) Cor. 3.9 domination for all N >= r + 2
+   across all 10 Table 1 landmark pairs.
 """
 
 import ast
@@ -143,19 +145,53 @@ def verify_extremal_tightness() -> None:
 
 
 def verify_parity_dichotomy() -> None:
-    """Verify that whenever (r+2)(k-1) is EVEN, a (k-1)-regular graph on r+2 vertices exists
-    with density (k-1)/(r+1) > (k-2)/r, and our (E, S2) certificate exceeds (k-2)/r on it."""
+    """Verify the exact 3-graph dual converse for ALL even-(r+2)(k-1) pairs (3 <= k <= r+1, r <= 13):
+    constructs G_0 (empty), G_s ((k-1)-regular on s vertices + isolated, s = r+1 if k odd else r),
+    and G_reg ((k-1)-regular on r+2 vertices), and verifies strictly nonnegative convex weights
+    (w0, ws, wreg) with E[d] == (k-2)/r, E[m1] == 0, and E[f2] == (E[f1]/2)^2."""
     checked = 0
     for r in range(3, 14):
         for k in range(3, r + 2):
             n = r + 2
             D = k - 1
-            if (n * D) % 2 == 0:
-                reg = make_regular_graph(n, D)
-                dens = Fraction(sum(sum(row) for row in reg), n * (n - 1))
-                assert dens == Fraction(k - 1, r + 1) > Fraction(k - 2, r)
-                checked += 1
-    print(f"[PARITY DICHOTOMY] PASSED: constructed explicit regular obstructions for all {checked} even-(r+2)(k-1) pairs (r <= 13).")
+            if (n * D) % 2 != 0:
+                continue
+            # Choose s in [L, U] with s*D even, where U = r + 3 - (r+1)/D and L = U - 2!
+            u_floor = r + 3 - ((r + 1) + D - 1) // D
+            s = u_floor if ((u_floor * D) % 2 == 0) else (u_floor - 1)
+            assert (s * D) % 2 == 0 and D < s < n, f"Bad s={s} at r={r},k={k}"
+            # Explicit construction of G_s and G_reg
+            reg = make_regular_graph(n, D)
+            sub = make_regular_graph(s, D)
+            assert sum(sum(row) for row in reg) == n * D
+            assert sum(sum(row) for row in sub) == s * D
+            # Exact dual convex weights on {0, s, n}
+            s_bar = Fraction((k - 2) * (r + 1) * (r + 2), r * D)
+            s2_bar = (Fraction(r + 3) - Fraction(r + 1, D)) * s_bar
+            ws = (n * s_bar - s2_bar) / Fraction(s * (n - s))
+            wreg = (s2_bar - s * s_bar) / Fraction(n * (n - s))
+            w0 = Fraction(1) - ws - wreg
+            assert w0 >= 0 and ws >= 0 and wreg >= 0, f"Neg weight at r={r},k={k}: {w0},{ws},{wreg}"
+            # Verify moment identities over {G_0, G_s, G_reg}
+            Npair = Fraction(n * (n - 1), 2)
+            def moms(sv: int) -> tuple[Fraction, Fraction, Fraction, Fraction]:
+                E = Fraction(sv * D, 2)
+                S2 = Fraction(sv * D * D)
+                d = E / Npair
+                f1 = Fraction(2 * r) * E / Npair
+                f2 = (2 * E * E + E - Fraction(3, 2) * S2) / Npair
+                m1 = (Fraction(r + 3, 2 * r) * S2 - Fraction(r + 1, r) * E - Fraction(2, r) * E * E) / Npair
+                return d, f1, f2, m1
+            m0, ms, mr = moms(0), moms(s), moms(n)
+            Ed = w0 * m0[0] + ws * ms[0] + wreg * mr[0]
+            Ef1 = w0 * m0[1] + ws * ms[1] + wreg * mr[1]
+            Ef2 = w0 * m0[2] + ws * ms[2] + wreg * mr[2]
+            Em1 = w0 * m0[3] + ws * ms[3] + wreg * mr[3]
+            assert Ed == Fraction(k - 2, r)
+            assert Em1 == 0
+            assert Ef2 == (Ef1 / 2) ** 2
+            checked += 1
+    print(f"[PARITY DICHOTOMY] PASSED: exact 3-graph dual obstruction verified for all {checked} even-(r+2)(k-1) pairs (r <= 13).")
 
 
 def verify_flag_averaging_fraction() -> None:
@@ -223,7 +259,7 @@ def verify_markstrom_thomassen_domination() -> None:
     ((N-r)/(N-r-1)) * B(r, k) * C(N, r).
     Because C(N, r) / (N^r / r!) = prod_{j=1}^{r-1} (1 - j/N) is MUCH smaller than 1,
     our bound strictly beats MT21 for EVERY N >= r + 2 on all landmark pairs!"""
-    for r, k in [(7, 6), (9, 8), (11, 10), (11, 8), (13, 12), (15, 14), (17, 16)]:
+    for r, k in [(7, 6), (9, 8), (11, 10), (13, 12), (15, 14), (17, 16), (11, 8), (13, 10), (15, 12), (15, 10)]:
         B = B_exact(r, k)
         sid = Fraction(k - 2, r)
         rfact = math.factorial(r)

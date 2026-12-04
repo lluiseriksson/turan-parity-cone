@@ -17,7 +17,7 @@ throughout the entire strict sub-clique cone $(r+5)/2 \le k \le r - 1$, includin
 
 ## Independent Verification
 
-1. **Zero-dependency Lean 4.31.0 formalization (`lean/TuranParityCone/`):** 73 theorems (`0 sorry`, `0 admit`, `0 native_decide`, `0` warnings, standard axioms only):
+1. **Zero-dependency Lean 4.31.0 formalization (`lean/TuranParityCone/`):** 85 theorems (`0 sorry`, `0 admit`, `0 native_decide`, `0` warnings, standard axioms only) covering the complete algebraic core, local `SimpleGraph (r+2)` master inequality, diagonal convexity, algebraic finite-$N$ reduction from stated SOS hypotheses, crossovers, all-$N$ Markström–Thomassen domination, and all 10 Table 1 landmarks:
    ```bash
    cd lean && lake build
    ```
